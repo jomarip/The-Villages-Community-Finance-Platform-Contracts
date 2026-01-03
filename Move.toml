@@ -1,0 +1,23 @@
+[package]
+name = "villages_finance"
+version = "1.0.0"
+
+[addresses]
+villages_finance = "0x2144ec184b89cf405e430d375b3de991ae14baf26cb6ec9987ea57922c0f1c5b"
+aptos_std = "0x1"
+
+
+[dependencies.AptosFramework]
+git = "https://github.com/movementlabsxyz/aptos-core.git"
+rev = "main"
+subdir = "aptos-move/framework/aptos-framework"
+# Note: Using Movement's fork of aptos-core
+# Trying "main" branch as "movement" branch doesn't include ordered_map/big_ordered_map in source
+
+[dependencies.AptosStdlib]
+git = "https://github.com/movementlabsxyz/aptos-core.git"
+rev = "main"
+subdir = "aptos-move/framework/aptos-stdlib"
+# AptosStdlib contains aptos_std modules (ordered_map, big_ordered_map)
+# These modules are deployed on-chain at address 0x1 as aptos_std::ordered_map and aptos_std::big_ordered_map
+# Note: If "main" doesn't work, may need specific commit/tag for bardock testnet
