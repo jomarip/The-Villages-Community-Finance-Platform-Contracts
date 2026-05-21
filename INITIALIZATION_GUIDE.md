@@ -34,22 +34,22 @@ cd villages_finance
 
 # Initialize TimeBank (fixes the current error)
 movement move run \
-  --function-id 0x2144ec184b89cf405e430d375b3de991ae14baf26cb6ec9987ea57922c0f1c5b::timebank::initialize \
+  --function-id 0x16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8::timebank::initialize \
   --profile testnet
 
 # Initialize Investment Pool
 movement move run \
-  --function-id 0x2144ec184b89cf405e430d375b3de991ae14baf26cb6ec9987ea57922c0f1c5b::investment_pool::initialize \
+  --function-id 0x16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8::investment_pool::initialize \
   --profile testnet
 
 # Initialize Project Registry
 movement move run \
-  --function-id 0x2144ec184b89cf405e430d375b3de991ae14baf26cb6ec9987ea57922c0f1c5b::project_registry::initialize \
+  --function-id 0x16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8::project_registry::initialize \
   --profile testnet
 
 # Initialize Parameters
 movement move run \
-  --function-id 0x2144ec184b89cf405e430d375b3de991ae14baf26cb6ec9987ea57922c0f1c5b::parameters::initialize \
+  --function-id 0x16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8::parameters::initialize \
   --profile testnet
 ```
 
@@ -58,7 +58,7 @@ movement move run \
 You can check if a module is initialized by viewing the account resources:
 
 ```bash
-movement account list --account 0x2144ec184b89cf405e430d375b3de991ae14baf26cb6ec9987ea57922c0f1c5b --profile testnet
+movement account list --account 0x16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8 --profile testnet
 ```
 
 Look for resources like:
@@ -78,7 +78,7 @@ Look for resources like:
 
 ## Notes
 
-- All modules are initialized at the contract address (`0x2144ec184b89cf405e430d375b3de991ae14baf26cb6ec9987ea57922c0f1c5b`)
+- All modules are initialized at the contract address (`0x16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8`)
 - Initialization is idempotent - safe to run multiple times
 - You must be the admin (contract deployer) to initialize modules
 

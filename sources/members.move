@@ -1,4 +1,5 @@
 module villages_finance::members {
+friend villages_finance::members_open;
 
 use std::signer;
 use std::error;
@@ -735,6 +736,18 @@ public fun initialize_for_test(admin: &signer) acquires MembershipRegistry {
 fun remove_request_mapping(mapping: &mut aptos_std::ordered_map::OrderedMap<address, u64>, addr: address) {
     if (aptos_std::ordered_map::contains(mapping, &addr)) {
         aptos_std::ordered_map::remove(mapping, &addr);
+    };
+}
+
+/// Called by members_open when open_membership == 1. Role must be Depositor (2) or Validator (3).
+public(friend) fun add_member_instant(applicant: &signer, registry_addr: address, role: u8) acquires MembershipRegistry {
+    let applicant_addr = signer::address_of(applicant);
+    assert!(exists<MembershipRegistry>(registry_addr), error::not_found(1));
+    assert!(role == ROLE_DEPOSITOR || role == ROLE_VALIDATOR, error::invalid_argument(E_INVALID_ROLE));
+    let role_enum = role_from_u8(role);
+    register_member_in_registry(registry_addr, applicant_addr, role_enum);
+    if (!exists<Member>(applicant_addr)) {
+        move_to(applicant, Member { role: role_enum });
     };
 }
 

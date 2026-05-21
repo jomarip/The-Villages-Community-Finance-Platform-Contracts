@@ -15,6 +15,7 @@ entry fun register_community(
     governance_addr: address,
     token_admin_addr: address,
     time_token_admin_addr: address,
+    parameter_registry_addr: address,
 ) {
     registry_hub::register_community(
         &admin,
@@ -28,6 +29,7 @@ entry fun register_community(
         governance_addr,
         token_admin_addr,
         time_token_admin_addr,
+        parameter_registry_addr,
     );
 }
 

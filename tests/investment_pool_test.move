@@ -71,6 +71,7 @@ fun test_create_and_join_pool(admin: signer, borrower: signer, investor: signer)
         compliance_registry_addr,
         members_registry_addr,
         admin_addr,
+        admin_addr,
     );
     
     // Join pool (requires coins - simplified test)
@@ -101,6 +102,7 @@ fun test_finalize_funding(admin: signer, borrower: signer) {
         500,
         86400,
         borrower_addr,
+        admin_addr,
         admin_addr,
         admin_addr,
         admin_addr,
@@ -138,6 +140,7 @@ fun test_repay_loan(admin: signer, borrower: signer) {
         admin_addr,
         admin_addr,
         admin_addr,
+        admin_addr,
     );
     
     // Simplified test - actual repayment requires funded pool
@@ -163,6 +166,7 @@ fun test_mark_defaulted(admin: signer) {
         500,
         86400,
         @0x999,
+        admin_addr,
         admin_addr,
         admin_addr,
         admin_addr,
@@ -205,6 +209,7 @@ fun test_repayment_rounding_all_funds_claimable(admin: signer, borrower: signer,
         500,
         86400,
         borrower_addr,
+        admin_addr,
         admin_addr,
         admin_addr,
         admin_addr,
@@ -266,6 +271,7 @@ fun test_join_pool_multiple_investors(admin: signer, investor1: signer, investor
         admin_addr,
         admin_addr,
         admin_addr,
+        admin_addr,
     );
     
     // Verify pool created
@@ -302,6 +308,7 @@ fun test_join_pool_not_whitelisted(admin: signer, investor: signer) {
         admin_addr,
         admin_addr,
         admin_addr,
+        admin_addr,
     );
     
     // Try to join pool - should fail (not whitelisted)
@@ -328,6 +335,7 @@ fun test_join_pool_zero_amount(admin: signer, investor: signer) {
         500,
         86400,
         borrower_addr,
+        admin_addr,
         admin_addr,
         admin_addr,
         admin_addr,
@@ -364,6 +372,7 @@ fun test_fractional_shares_minted_on_join(admin: signer, investor: signer) {
         admin_addr,
         admin_addr,
         admin_addr,
+        admin_addr,
     );
     
     // Note: join_pool would mint fractional shares, but requires actual coins
@@ -387,6 +396,7 @@ fun test_finalize_funding_requires_admin(admin: signer, investor: signer) {
         500,
         86400,
         borrower_addr,
+        admin_addr,
         admin_addr,
         admin_addr,
         admin_addr,
@@ -422,6 +432,7 @@ fun test_claim_repayment_single_investor(admin: signer, borrower: signer, invest
         500,
         86400,
         borrower_addr,
+        admin_addr,
         admin_addr,
         admin_addr,
         admin_addr,
@@ -472,6 +483,7 @@ fun test_claim_repayment_multiple_investors(admin: signer, borrower: signer, inv
         admin_addr,
         admin_addr,
         admin_addr,
+        admin_addr,
     );
     
     // Note: Full test would require actual coin transfers
@@ -503,6 +515,7 @@ fun test_claim_repayment_already_claimed(admin: signer, borrower: signer, invest
         500,
         86400,
         borrower_addr,
+        admin_addr,
         admin_addr,
         admin_addr,
         admin_addr,
@@ -542,6 +555,7 @@ fun test_claim_repayment_pool_not_completed(admin: signer, borrower: signer, inv
         500,
         86400,
         borrower_addr,
+        admin_addr,
         admin_addr,
         admin_addr,
         admin_addr,

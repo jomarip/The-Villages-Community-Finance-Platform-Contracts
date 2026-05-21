@@ -8,7 +8,6 @@ use aptos_framework::event;
 use aptos_std::ordered_map;
 use villages_finance::admin;
 use villages_finance::governance;
-use villages_finance::registry_config;
 use villages_finance::event_history;
 
 /// Error codes
@@ -94,7 +93,7 @@ public entry fun update_parameter_via_governance(
     let executor_addr = signer::address_of(executor);
     
     // Validate registries
-    assert!(registry_config::validate_governance(gov_addr), error::invalid_argument(E_INVALID_REGISTRY));
+    assert!(governance::exists_governance(gov_addr), error::invalid_argument(E_INVALID_REGISTRY));
     assert!(exists<ParameterRegistry>(registry_addr), error::invalid_argument(E_INVALID_REGISTRY));
     
     // Verify proposal is executed

@@ -21,6 +21,7 @@ fun test_register_and_query(admin: signer) {
         @0x106,
         @0x107,
         @0x108,
+        @0x109,
     );
 
     let members_registry = registry_hub::members_registry_addr(admin_addr, 1);

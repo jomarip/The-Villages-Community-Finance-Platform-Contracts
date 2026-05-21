@@ -10,6 +10,7 @@ use villages_finance::members;
 use villages_finance::compliance;
 use villages_finance::registry_config;
 use villages_finance::event_history;
+use villages_finance::parameters;
 use std::option;
 
 /// Error codes
@@ -159,7 +160,10 @@ public entry fun create_request(
     );
 }
 
-/// Approve a service request (validator/admin only)
+/// Approve a service request.
+/// When validator_required == 1 (or unset), only Validator or Admin can approve.
+/// When validator_required == 0 (open/demo), any member can approve.
+/// When compliance_required == 0, requester need not be whitelisted.
 public entry fun approve_request(
     validator: &signer,
     request_id: u64,
@@ -167,6 +171,7 @@ public entry fun approve_request(
     compliance_registry_addr: address,
     bank_registry_addr: address,
     time_token_admin_addr: address,
+    parameter_registry_addr: address,
 ) acquires TimeBank {
     let validator_addr = signer::address_of(validator);
     
@@ -175,12 +180,22 @@ public entry fun approve_request(
     assert!(registry_config::validate_members_registry(members_registry_addr), error::invalid_argument(E_INVALID_REGISTRY));
     assert!(registry_config::validate_compliance_registry(compliance_registry_addr), error::invalid_argument(E_INVALID_REGISTRY));
     
-    // Check if validator has Validator or Admin role
-    assert!(
-        members::has_role_with_registry(validator_addr, 3, members_registry_addr) || // Validator
-        members::has_role_with_registry(validator_addr, 0, members_registry_addr),   // Admin
-        error::permission_denied(E_NOT_VALIDATOR)
-    );
+    // Check approver: either Validator/Admin (when validator_required) or any member (when open)
+    let validator_req = parameters::get_parameter(b"validator_required", parameter_registry_addr);
+    if (option::is_some(&validator_req) && *option::borrow(&validator_req) == 0) {
+        // Open mode: any member can approve
+        assert!(
+            members::is_member_with_registry(validator_addr, members_registry_addr),
+            error::permission_denied(E_NOT_MEMBER)
+        );
+    } else {
+        // Validated: only Validator or Admin
+        assert!(
+            members::has_role_with_registry(validator_addr, 3, members_registry_addr) || // Validator
+            members::has_role_with_registry(validator_addr, 0, members_registry_addr),   // Admin
+            error::permission_denied(E_NOT_VALIDATOR)
+        );
+    };
     
     // Use shared registry address
     assert!(exists<TimeBank>(bank_registry_addr), error::not_found(E_NOT_INITIALIZED));
@@ -193,11 +208,14 @@ public entry fun approve_request(
     let request = aptos_std::big_ordered_map::remove(&mut bank.requests, &request_id);
     assert!(request.status.tag == REQUEST_STATUS_PENDING, error::invalid_state(E_INVALID_STATUS));
     
-    // Check compliance/KYC before minting
-    assert!(
-        compliance::is_whitelisted(request.requester, compliance_registry_addr),
-        error::permission_denied(E_NOT_WHITELISTED)
-    );
+    // Check compliance/KYC unless open/demo (compliance_required == 0)
+    let compliance_req = parameters::get_parameter(b"compliance_required", parameter_registry_addr);
+    if (!(option::is_some(&compliance_req) && *option::borrow(&compliance_req) == 0)) {
+        assert!(
+            compliance::is_whitelisted(request.requester, compliance_registry_addr),
+            error::permission_denied(E_NOT_WHITELISTED)
+        );
+    };
     
     // Store values before modifying
     let requester_addr = request.requester;

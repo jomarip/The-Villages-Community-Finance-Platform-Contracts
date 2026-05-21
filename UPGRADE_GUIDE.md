@@ -2,7 +2,7 @@
 
 ## Current Situation
 
-You've already published the contracts at address `0x2144ec184b89cf405e430d375b3de991ae14baf26cb6ec9987ea57922c0f1c5b`. 
+You've already published the contracts at address `0x16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8`. 
 
 The changes I made were:
 - Changed `public fun initialize` → `public entry fun initialize` for:
@@ -75,7 +75,7 @@ Check your published contracts to see if they're already entry functions:
 
 ```bash
 movement account list \
-  --account 0x2144ec184b89cf405e430d375b3de991ae14baf26cb6ec9987ea57922c0f1c5b \
+  --account 0x16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8 \
   --profile testnet
 ```
 

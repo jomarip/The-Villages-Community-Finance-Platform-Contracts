@@ -1,0 +1,17 @@
+---
+profiles:
+  default:
+    network: Devnet
+    private_key: "218a69f3a1d64539f8305cc085faae2091839d2dab08dfc876ba0f75db71d5cf"
+    public_key: "0x8e6d2cd50b99e398a5cf326ad0178ce1f14d38e0e21cd6d9bf1be4268e0650ad"
+    account: 16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8
+    rest_url: "https://testnet.movementnetwork.xyz/v1"
+    faucet_url: "https://faucet.testnet.movementnetwork.xyz/"
+  testnet:
+    network: Testnet
+    private_key: "218a69f3a1d64539f8305cc085faae2091839d2dab08dfc876ba0f75db71d5cf"
+    public_key: "0x8e6d2cd50b99e398a5cf326ad0178ce1f14d38e0e21cd6d9bf1be4268e0650ad"
+    account: 16310a1d01085ecd5c1978539c4b303a183db68869b3c197ad51b84e012427a8
+    rest_url: "https://testnet.movementnetwork.xyz/v1"
+    faucet_url: "https://faucet.testnet.movementnetwork.xyz/"
+  

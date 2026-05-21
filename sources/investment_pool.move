@@ -16,6 +16,7 @@ use villages_finance::admin;
 use villages_finance::registry_config;
 use villages_finance::project_registry;
 use villages_finance::event_history;
+use villages_finance::parameters;
 use std::option;
 
 /// Helper: Convert u64 to u128 (for Move 2.0 compatibility)
@@ -90,6 +91,7 @@ struct InvestmentPool has key, store {
     compliance_registry_addr: address, // For KYC checks
     members_registry_addr: address, // For member checks
     token_admin_addr: address, // FA admin controlling liquidity token
+    parameter_registry_addr: address, // For open/demo mode (compliance_required)
 }
 
 // Events
@@ -187,6 +189,7 @@ public entry fun create_pool(
     compliance_registry_addr: address,
     members_registry_addr: address,
     token_admin_addr: address,
+    parameter_registry_addr: address,
 ) acquires PoolRegistry {
     let admin_addr = signer::address_of(admin);
     
@@ -251,6 +254,7 @@ public entry fun create_pool(
         compliance_registry_addr,
         members_registry_addr,
         token_admin_addr,
+        parameter_registry_addr,
     };
 
     fractional_asset::ensure_pool(pool_id, fractional_shares_addr);
@@ -279,6 +283,7 @@ public entry fun create_pool_from_project(
     project_registry_addr: address,
     pool_registry_addr: address,
     token_admin_addr: address,
+    parameter_registry_addr: address,
 ) acquires PoolRegistry {
     let admin_addr = signer::address_of(admin);
     
@@ -350,6 +355,7 @@ public entry fun create_pool_from_project(
         compliance_registry_addr,
         members_registry_addr,
         token_admin_addr,
+        parameter_registry_addr,
     };
     
     aptos_std::big_ordered_map::add(&mut registry.pools, pool_id, pool);
@@ -390,11 +396,14 @@ public entry fun join_pool(
     assert!((pool.status.tag == POOL_STATUS_PENDING) || (pool.status.tag == POOL_STATUS_ACTIVE), 
         error::invalid_state(E_INVALID_STATUS));
     
-    // Check compliance/KYC first (most specific failure)
-    assert!(
-        compliance::is_whitelisted(investor_addr, pool.compliance_registry_addr),
-        error::permission_denied(E_NOT_WHITELISTED)
-    );
+    // Check compliance/KYC unless open/demo (compliance_required == 0)
+    let compliance_req = parameters::get_parameter(b"compliance_required", pool.parameter_registry_addr);
+    if (!(option::is_some(&compliance_req) && *option::borrow(&compliance_req) == 0)) {
+        assert!(
+            compliance::is_whitelisted(investor_addr, pool.compliance_registry_addr),
+            error::permission_denied(E_NOT_WHITELISTED)
+        );
+    };
     
     // Then verify membership
     assert!(

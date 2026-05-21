@@ -164,6 +164,7 @@ fun test_cancel_project_with_active_pool(admin: signer, user1: signer) {
         admin_addr,
         admin_addr,
         admin_addr,
+        admin_addr,
     );
     
     // Cancel project - pool should still exist but project is cancelled

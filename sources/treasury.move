@@ -15,6 +15,7 @@ use villages_finance::compliance;
 use villages_finance::registry_config;
 use villages_finance::event_history;
 use villages_finance::admin;
+use villages_finance::parameters;
 
 /// Error codes
 const E_NOT_INITIALIZED: u64 = 1;
@@ -113,12 +114,15 @@ public fun initialize(admin: &signer, name: vector<u8>, symbol: vector<u8>, deci
 }
 
 /// Deposit Aptos Coins to treasury
+/// When compliance_required != 0 (or unset) at parameter_registry_addr, depositor must be whitelisted.
+/// When compliance_required == 0 (open/demo), whitelist check is skipped.
 public entry fun deposit(
     depositor: &signer,
     amount: u64,
     treasury_addr: address,
     members_registry_addr: address,
     compliance_registry_addr: address,
+    parameter_registry_addr: address,
 ) acquires Treasury, TreasuryCapability {
     assert!(amount > 0, error::invalid_argument(E_ZERO_AMOUNT));
     
@@ -135,11 +139,14 @@ public entry fun deposit(
         error::permission_denied(E_NOT_MEMBER)
     );
     
-    // Check compliance/KYC
-    assert!(
-        compliance::is_whitelisted(depositor_addr, compliance_registry_addr),
-        error::permission_denied(E_NOT_WHITELISTED)
-    );
+    // Check compliance/KYC unless open/demo (compliance_required == 0)
+    let compliance_req = parameters::get_parameter(b"compliance_required", parameter_registry_addr);
+    if (!(option::is_some(&compliance_req) && *option::borrow(&compliance_req) == 0)) {
+        assert!(
+            compliance::is_whitelisted(depositor_addr, compliance_registry_addr),
+            error::permission_denied(E_NOT_WHITELISTED)
+        );
+    };
     
     assert!(exists<Treasury>(treasury_addr), error::not_found(E_NOT_INITIALIZED));
     let treasury = borrow_global_mut<Treasury>(treasury_addr);

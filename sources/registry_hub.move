@@ -20,6 +20,8 @@ struct CommunityConfig has copy, drop, store {
     governance_addr: address,
     token_admin_addr: address,
     time_token_admin_addr: address,
+    /// Address where ParameterRegistry is stored (for open/demo mode parameters)
+    parameter_registry_addr: address,
 }
 
 /// Registry hub storing all community configs
@@ -52,6 +54,7 @@ public entry fun register_community(
     governance_addr: address,
     token_admin_addr: address,
     time_token_admin_addr: address,
+    parameter_registry_addr: address,
 ) acquires RegistryHub {
     assert!(exists<RegistryHub>(hub_addr), error::not_found(E_COMMUNITY_NOT_FOUND));
     let hub = borrow_global_mut<RegistryHub>(hub_addr);
@@ -67,6 +70,7 @@ public entry fun register_community(
         governance_addr,
         token_admin_addr,
         time_token_admin_addr,
+        parameter_registry_addr,
     };
     aptos_std::ordered_map::add(&mut hub.communities, community_id, config);
 }
@@ -84,6 +88,7 @@ public entry fun update_community(
     new_governance_addr: address,
     new_token_admin_addr: address,
     new_time_token_admin_addr: address,
+    new_parameter_registry_addr: address,
 ) acquires RegistryHub {
     assert!(exists<RegistryHub>(hub_addr), error::not_found(E_COMMUNITY_NOT_FOUND));
     let hub = borrow_global_mut<RegistryHub>(hub_addr);
@@ -99,6 +104,7 @@ public entry fun update_community(
     config.governance_addr = new_governance_addr;
     config.token_admin_addr = new_token_admin_addr;
     config.time_token_admin_addr = new_time_token_admin_addr;
+    config.parameter_registry_addr = new_parameter_registry_addr;
 }
 
 /// View: get full community config
@@ -159,6 +165,11 @@ public fun time_token_admin_addr(hub_addr: address, community_id: u64): address 
     config.time_token_admin_addr
 }
 
+#[view]
+public fun parameter_registry_addr(hub_addr: address, community_id: u64): address acquires RegistryHub {
+    let config = get_community_config(hub_addr, community_id);
+    config.parameter_registry_addr
+}
 
 }
 

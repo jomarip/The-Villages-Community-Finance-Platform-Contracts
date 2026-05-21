@@ -71,7 +71,7 @@ fun test_approve_request(admin: signer, user1: signer) {
     
     // Approve request (admin is validator/admin)
     // Updated: no mint_cap parameter, add time_token_admin_addr
-    timebank::approve_request(&admin, 0, admin_addr, admin_addr, bank_registry_addr, admin_addr);
+    timebank::approve_request(&admin, 0, admin_addr, admin_addr, bank_registry_addr, admin_addr, admin_addr);
     
     // Check request status
     let (_, _, _, status, _) = timebank::get_request(0, bank_registry_addr);
@@ -188,7 +188,7 @@ fun test_bulk_approve_requests_partial_failure(admin: signer, user1: signer, val
     timebank::create_request(&user1, 10, 2, admin_addr, bank_registry_addr);
     
     // Approve first request individually
-    timebank::approve_request(&admin, 0, admin_addr, admin_addr, bank_registry_addr, admin_addr);
+    timebank::approve_request(&admin, 0, admin_addr, admin_addr, bank_registry_addr, admin_addr, admin_addr);
     
     // Try to bulk approve both (one already approved, one pending)
     let request_ids = vector::empty<u64>();
@@ -284,7 +284,7 @@ fun test_update_request_not_pending(admin: signer, user1: signer) {
     
     // Create and approve request
     timebank::create_request(&user1, 5, 1, admin_addr, bank_registry_addr);
-    timebank::approve_request(&admin, 0, admin_addr, admin_addr, bank_registry_addr, admin_addr);
+    timebank::approve_request(&admin, 0, admin_addr, admin_addr, bank_registry_addr, admin_addr, admin_addr);
     
     // Try to update approved request - should fail
     timebank::update_request(&user1, 0, 10, bank_registry_addr, admin_addr);
@@ -396,7 +396,7 @@ fun test_approve_request_not_whitelisted(admin: signer, user1: signer) {
     timebank::create_request(&user1, 5, 1, admin_addr, bank_registry_addr);
     
     // Try to approve - should fail because user1 is not whitelisted
-    timebank::approve_request(&admin, 0, admin_addr, admin_addr, bank_registry_addr, admin_addr);
+    timebank::approve_request(&admin, 0, admin_addr, admin_addr, bank_registry_addr, admin_addr, admin_addr);
 }
 
 }
